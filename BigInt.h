@@ -463,4 +463,11 @@
             }
             return res;
         }
+        static BigInt gcdEuclid(BigInt a, BigInt b) {
+            while (!b.isZero()) {
+                a = a % b;
+                std::swap(a, b);
+            }
+            return a;
+        }
     };

@@ -73,9 +73,9 @@ void runLab2DemoAndTests() {
 void runLab2Benchmarks() {
     std::cout << "\n=== Середній час виконання операцій (Пункт В) ===" << std::endl;
 
-    BigInt a("0x1A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D5E6F708192A3B4C5D6E7F801");
-    BigInt b("0x2F3E4D5C6B7A8998A7B6C5D4E3F201102F3E4D5C6B7A8998A7B6C5D4E3F20113");
-    BigInt n("0x5A6B7C8D9E0F1A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D5E6F708192A5");
+    BigInt a("0x8D4F19A23C70E5B691A824D05E6B3F17C04982DA71F36B942A5C08E169D473B7");
+    BigInt b("0xB72E94C1058A3D6FE419C7026F3B85A91D904E7CA265F13848C179B09E3D6257");
+    BigInt n("0xF3A891C47E205D9B4C16B83F90D4E27A6B581F0C2E97A4D183C605BED7419A2B");
     BigInt mu = BigInt::computeMu(n);
 
     int fastIters = 10000;
@@ -160,10 +160,37 @@ void runLab2Benchmarks() {
     }
 }
 
+void testExtra9() {
+    BigInt a("0x8D4F19A23C70E5B691A824D05E6B3F17C04982DA71F36B942A5C08E169D473B7");
+    BigInt b("0xB72E94C1058A3D6FE419C7026F3B85A91D904E7CA265F13848C179B09E3D6257");
+
+    BigInt g1 = BigInt::gcdEuclid(a, b);
+    BigInt g2 = BigInt::gcd(a, b);
+    BigInt l = BigInt::lcm(a, b);
+
+    std::cout << "\n--- Extra 9 ---\n";
+    std::cout << "Euclid == Binary: " << (g1 == g2 ? "OK" : "FAIL") << "\n";
+    std::cout << "gcd * lcm == a * b: " << ((g1 * l) == (a * b) ? "OK" : "FAIL") << "\n";
+
+    int iters = 100;
+    auto t1 = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < iters; ++i) g1 = BigInt::gcdEuclid(a + BigInt(i), b);
+    auto t2 = std::chrono::high_resolution_clock::now();
+
+    auto t3 = std::chrono::high_resolution_clock::now();
+    for (int i = 0; i < iters; ++i) g2 = BigInt::gcd(a + BigInt(i), b);
+    auto t4 = std::chrono::high_resolution_clock::now();
+
+    std::cout << "Euclid: " << std::chrono::duration<double, std::micro>(t2 - t1).count() / iters << " us\n";
+    std::cout << "Binary: " << std::chrono::duration<double, std::micro>(t4 - t3).count() / iters << " us\n";
+    if (g1 != g2) std::cout << "Mismatch!\n";
+}
+
 int main() {
     try {
         runLab2DemoAndTests();
         runLab2Benchmarks();
+        testExtra9();
     } catch (const std::exception& e) {
         std::cout << "Помилка: " << e.what() << std::endl;
     }
